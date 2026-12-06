@@ -16,13 +16,13 @@ const MAX_CUSTOM_SHORTCUTS = 6; // 추가 바로가기 최대 6개
 const MAX_TOTAL_SHORTCUTS = 8; // 기본 + 추가 포함 총 최대 8개
 
 const BASE_SHORTCUTS: ShortcutItem[] = [
-  { id: "about", label: "사이트 설명", href: "/about" },
+  { id: "about", label: "사이트 질문", href: "/about" },
   { id: "login", label: "로그인", href: "/login" },
 ];
 
 const SPECIAL_KEYWORD_ROUTES: Record<string, string> = {
-  "사이트 설명": "/about",
-  "사이트설명": "/about",
+  "사이트 질문": "/about",
+  "사이트질문": "/about",
   "로그인": "/login",
 };
 

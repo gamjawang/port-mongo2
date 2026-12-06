@@ -32,7 +32,7 @@ export default function RootLayout({
               홈
             </Link>
             <Link href="/about" className="hover:underline">
-              사이트 설명
+              사이트 질문
             </Link>
             <Link href="/admin/results" className="hover:underline">
               관리자

@@ -31,9 +31,6 @@ export default function LoginForm({ callbackUrl }: LoginFormProps) {
             <span className="text-[#4285F4]">g</span>
             <span className="text-[#34A853]">l</span>
             <span className="text-[#EA4335]">e</span>
-            <span className="ml-1.5 text-base font-medium text-[#5f6368]">
-              Files
-            </span>
           </Link>
 
           <h1 className="mt-4 text-xl font-semibold text-[#202124]">
