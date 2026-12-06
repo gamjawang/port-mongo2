@@ -2,6 +2,17 @@
 
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
+import { headers } from "next/headers";
+import { checkSignupRateLimit } from "@/lib/rateLimit"; // 필요한 함수로 import
+
+async function getActionClientIp(): Promise<string> {
+  const h = await headers();
+  const forwarded = h.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0].trim();
+  }
+  return h.get("x-real-ip") ?? "unknown";
+}
 
 export interface LoginActionState {
   error?: string;
@@ -27,6 +38,14 @@ export async function loginWithCredentials(
 
   if (!email || !password) {
     return { error: "이메일과 비밀번호를 모두 입력해 주세요." };
+  }
+
+  const ip = await getActionClientIp();
+  const rate = checkSignupRateLimit(`${ip}:${email.toLowerCase()}`);
+  if (!rate.allowed) {
+    return {
+      error: `시도가 너무 많습니다. ${rate.retryAfterSeconds}초 후에 다시 시도해 주세요.`,
+    };
   }
 
   try {
