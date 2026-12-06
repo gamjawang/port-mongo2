@@ -34,53 +34,61 @@ export default function AboutPage() {
   }, []);
 
   const sendQuestion = async (questionText: string) => {
-    const trimmed = questionText.trim();
-    if (!trimmed || isLoading) return;
+  const trimmed = questionText.trim();
+  if (!trimmed || isLoading) return;
 
-    setErrorMsg("");
-    setIsLoading(true);
+  setErrorMsg("");
+  setIsLoading(true);
 
-    const userMessage: AboutChatMessage = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      content: trimmed,
+  const userMessage: AboutChatMessage = {
+    id: `user-${Date.now()}`,
+    role: "user",
+    content: trimmed,
+    createdAt: new Date().toISOString(),
+  };
+
+  const updatedWithUser = [...messages, userMessage];
+  setMessages(updatedWithUser);
+  saveAboutMessages(updatedWithUser);
+
+  const historyPayload = messages.slice(-6).map((m) => ({
+    role: m.role === "assistant" ? ("model" as const) : ("user" as const),
+    text: m.content,
+  }));
+
+  try {
+    const res = await fetch("/api/about", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: trimmed,
+        history: historyPayload,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || "답변을 가져오지 못했습니다.");
+    }
+
+    const aiMessage: AboutChatMessage = {
+      id: `ai-${Date.now() + 1}`,
+      role: "assistant",
+      content: String(data?.reply ?? ""),
       createdAt: new Date().toISOString(),
     };
 
-    const updatedWithUser = [...messages, userMessage];
-    setMessages(updatedWithUser);
-    saveAboutMessages(updatedWithUser);
-
-    try {
-      const res = await fetch("/api/about-ai", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: trimmed }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error || "답변을 가져오지 못했습니다.");
-      }
-
-      const aiMessage: AboutChatMessage = {
-        id: `ai-${Date.now() + 1}`,
-        role: "assistant",
-        content: String(data?.reply ?? ""),
-        createdAt: new Date().toISOString(),
-      };
-
-      const finalMessages = [...updatedWithUser, aiMessage];
-      setMessages(finalMessages);
-      saveAboutMessages(finalMessages);
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "AI 요청 중 오류가 발생했습니다."
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    const finalMessages = [...updatedWithUser, aiMessage];
+    setMessages(finalMessages);
+    saveAboutMessages(finalMessages);
+  } catch (err) {
+    setErrorMsg(
+      err instanceof Error ? err.message : "AI 요청 중 오류가 발생했습니다."
+    );
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

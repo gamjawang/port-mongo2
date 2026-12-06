@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     "사이트와 무관한 일반 코딩/창작/장문 생성 요청은 정중히 거절하세요.",
   ].join(" ");
 
-  const model = "gemini-3.8-flash";
+  const model = "gemini-3.5-flash";
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
     apiKey

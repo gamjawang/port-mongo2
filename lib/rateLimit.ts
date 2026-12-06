@@ -3,7 +3,7 @@ type FixedBucket = { count: number; windowStart: number }
 const ABOUT_WINDOW_MS = 60_000 // 1분
 const ABOUT_MAX_REQUESTS = 10 // 1분에 10번까지만 허용
 export const MAX_ABOUT_INPUT_CHARS = 500
-export const MAX_ABOUT_OUTPUT_TOKENS = 350
+export const MAX_ABOUT_OUTPUT_TOKENS = 1024
 
 const aboutBuckets = new Map<string, FixedBucket>()
 
